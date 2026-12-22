@@ -1,0 +1,119 @@
+import { collectTouchedFlowers, keepPlayerInBounds } from "./collision.js";
+import { createLevel, LOGICAL_HEIGHT, LOGICAL_WIDTH } from "./level.js";
+import { createPlayer, movePlayer } from "./player.js";
+import { renderScene } from "./renderer.js";
+import { createGameState, GAME_MODES, setGameMode } from "./state.js";
+import { createUI } from "./ui.js";
+
+const KEY_BINDINGS = {
+  ArrowUp: "up",
+  KeyW: "up",
+  ArrowDown: "down",
+  KeyS: "down",
+  ArrowLeft: "left",
+  KeyA: "left",
+  ArrowRight: "right",
+  KeyD: "right",
+};
+
+export function initializeGame() {
+  const canvas = document.querySelector("#game-canvas");
+  const context = canvas.getContext("2d");
+  if (!context) {
+    throw new Error("Unable to initialize the game: this browser does not support 2D canvas rendering.");
+  }
+
+  const state = createGameState();
+  let level = createLevel();
+  let player = createPlayer(level.playerStart);
+  const input = { up: false, down: false, left: false, right: false };
+  const ui = createUI(handleAction);
+  let previousFrameTime = 0;
+
+  function handleAction(action) {
+    if (action === "start" || action === "resume") {
+      setGameMode(state, GAME_MODES.playing);
+    } else if (action === "restart") {
+      level = createLevel();
+      player = createPlayer(level.playerStart);
+      state.flowersCollected = 0;
+      state.elapsedTime = 0;
+      setGameMode(state, GAME_MODES.playing);
+    }
+    ui.updateFlowerCount(state.flowersCollected, level.flowers.length);
+    ui.showMode(state.mode);
+  }
+
+  function onKeyDown(event) {
+    const action = KEY_BINDINGS[event.code];
+    if (action && state.mode === GAME_MODES.playing) {
+      event.preventDefault();
+      input[action] = true;
+    }
+    if (event.code === "Escape") {
+      if (state.mode === GAME_MODES.playing) {
+        setGameMode(state, GAME_MODES.paused);
+        Object.keys(input).forEach((key) => { input[key] = false; });
+        ui.showMode(state.mode);
+      } else if (state.mode === GAME_MODES.paused) {
+        handleAction("resume");
+      }
+    }
+  }
+
+  function onKeyUp(event) {
+    const action = KEY_BINDINGS[event.code];
+    if (action) input[action] = false;
+  }
+
+  function onWindowBlur() {
+    Object.keys(input).forEach((key) => { input[key] = false; });
+    if (state.mode === GAME_MODES.playing) {
+      setGameMode(state, GAME_MODES.paused);
+      ui.showMode(state.mode);
+    }
+  }
+
+  function resizeCanvas() {
+    const scale = Math.min(window.innerWidth / LOGICAL_WIDTH, window.innerHeight / LOGICAL_HEIGHT, 1);
+    canvas.style.width = `${Math.floor(LOGICAL_WIDTH * scale)}px`;
+    canvas.style.height = `${Math.floor(LOGICAL_HEIGHT * scale)}px`;
+  }
+
+  function frame(timestamp) {
+    const deltaTime = previousFrameTime === 0 ? 0 : Math.min((timestamp - previousFrameTime) / 1000, 0.05);
+    previousFrameTime = timestamp;
+
+    if (state.mode === GAME_MODES.playing) {
+      state.elapsedTime += deltaTime;
+      movePlayer(player, input, deltaTime);
+      keepPlayerInBounds(player, level.bounds);
+
+      const collected = collectTouchedFlowers(player, level.flowers);
+      if (collected.length > 0) {
+        state.flowersCollected += collected.length;
+        ui.updateFlowerCount(state.flowersCollected, level.flowers.length);
+        if (state.flowersCollected === level.flowers.length) {
+          setGameMode(state, GAME_MODES.complete);
+          ui.showMode(state.mode);
+        }
+      }
+    }
+
+    renderScene(context, level, player, state.elapsedTime);
+    window.requestAnimationFrame(frame);
+  }
+
+  window.addEventListener("keydown", onKeyDown);
+  window.addEventListener("keyup", onKeyUp);
+  window.addEventListener("blur", onWindowBlur);
+  window.addEventListener("resize", resizeCanvas);
+  resizeCanvas();
+  ui.updateFlowerCount(0, level.flowers.length);
+
+  window.requestAnimationFrame(() => {
+    setGameMode(state, GAME_MODES.title);
+    ui.showMode(state.mode);
+    window.requestAnimationFrame(frame);
+  });
+}

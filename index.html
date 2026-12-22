@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#183c32" />
+    <meta name="description" content="Explore a sunny meadow and help a little pollinator find every flower." />
+    <title>Pollinator Path</title>
+    <link rel="stylesheet" href="./styles.css" />
+  </head>
+  <body>
+    <main class="game-shell">
+      <header class="game-header">
+        <a class="wordmark" href="./" aria-label="Pollinator Path home">
+          <span class="wordmark-icon" aria-hidden="true">✿</span>
+          <span>Pollinator <strong>Path</strong></span>
+        </a>
+        <p class="header-note">A little adventure in the meadow</p>
+      </header>
+
+      <section class="game-frame" aria-label="Pollinator Path game">
+        <canvas id="game-canvas" width="960" height="540" aria-label="Meadow game. Move with WASD or the arrow keys.">
+          Your browser does not support the HTML canvas element.
+        </canvas>
+
+        <div id="game-ui" class="game-ui" aria-live="polite">
+          <section id="loading-screen" class="screen-card">
+            <span class="card-flower" aria-hidden="true">✿</span>
+            <p class="eyebrow">A meadow is waking up</p>
+            <h1>Pollinator Path</h1>
+            <p class="screen-copy">Getting the garden ready…</p>
+            <div class="loading-track" aria-hidden="true"><span></span></div>
+          </section>
+
+          <section id="title-screen" class="screen-card" hidden>
+            <span class="card-flower" aria-hidden="true">✿</span>
+            <p class="eyebrow">A tiny nature puzzle</p>
+            <h1>Pollinator Path</h1>
+            <p class="screen-copy">Guide your bee through the meadow and visit every flower.</p>
+            <button id="start-button" class="primary-button" type="button">Explore the meadow</button>
+            <p class="control-hint">Move with WASD or arrow keys</p>
+          </section>
+
+          <section id="pause-screen" class="screen-card" hidden>
+            <p class="eyebrow">Take your time</p>
+            <h2>Paused</h2>
+            <p class="screen-copy">Your meadow is waiting.</p>
+            <button id="resume-button" class="primary-button" type="button">Keep exploring</button>
+            <p class="control-hint">Press Escape to resume</p>
+          </section>
+
+          <section id="complete-screen" class="screen-card" hidden>
+            <span class="card-flower" aria-hidden="true">✿</span>
+            <p class="eyebrow">The meadow says thank you</p>
+            <h2>Every flower visited!</h2>
+            <p class="screen-copy">You helped the garden bloom.</p>
+            <button id="restart-button" class="primary-button" type="button">Play again</button>
+          </section>
+
+          <div id="hud" class="hud" hidden>
+            <p id="flower-count" class="flower-count">Flowers <strong>0 / 5</strong></p>
+            <p class="hud-hint">WASD / arrows <span aria-hidden="true">·</span> Esc to pause</p>
+          </div>
+        </div>
+      </section>
+      <footer class="game-footer">
+        <span>Take the scenic route.</span>
+        <span class="footer-sun" aria-hidden="true">☼</span>
+      </footer>
+    </main>
+    <script type="module" src="./src/main.js"></script>
+  </body>
+</html>
