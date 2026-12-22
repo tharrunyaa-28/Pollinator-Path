@@ -1,7 +1,7 @@
 import { collectTouchedFlowers, keepPlayerInBounds } from "./collision.js";
 import { createLevel, LOGICAL_HEIGHT, LOGICAL_WIDTH } from "./level.js";
 import { createPlayer, movePlayer } from "./player.js";
-import { renderScene } from "./renderer.js";
+import { createSceneRenderer } from "./renderer.js";
 import { createGameState, GAME_MODES, setGameMode } from "./state.js";
 import { createUI } from "./ui.js";
 
@@ -26,6 +26,7 @@ export function initializeGame() {
   const state = createGameState();
   let level = createLevel();
   let player = createPlayer(level.playerStart);
+  let renderScene = createSceneRenderer(context, level);
   const input = { up: false, down: false, left: false, right: false };
   const ui = createUI(handleAction);
   let previousFrameTime = 0;
@@ -36,6 +37,7 @@ export function initializeGame() {
     } else if (action === "restart") {
       level = createLevel();
       player = createPlayer(level.playerStart);
+      renderScene = createSceneRenderer(context, level);
       state.flowersCollected = 0;
       state.elapsedTime = 0;
       setGameMode(state, GAME_MODES.playing);
@@ -75,7 +77,20 @@ export function initializeGame() {
   }
 
   function resizeCanvas() {
-    const scale = Math.min(window.innerWidth / LOGICAL_WIDTH, window.innerHeight / LOGICAL_HEIGHT, 1);
+    const shell = document.querySelector(".game-shell");
+    const header = document.querySelector(".game-header");
+    const footer = document.querySelector(".game-footer");
+    const frame = canvas.parentElement;
+    const shellStyle = window.getComputedStyle(shell);
+    const headerStyle = window.getComputedStyle(header);
+    const footerStyle = window.getComputedStyle(footer);
+    const frameStyle = window.getComputedStyle(frame);
+    const verticalPadding = parseFloat(shellStyle.paddingTop) + parseFloat(shellStyle.paddingBottom);
+    const verticalMargins = parseFloat(headerStyle.marginBottom) + parseFloat(footerStyle.marginTop);
+    const frameBorders = parseFloat(frameStyle.borderTopWidth) + parseFloat(frameStyle.borderBottomWidth);
+    const availableHeight = shell.clientHeight - verticalPadding - header.offsetHeight - footer.offsetHeight - verticalMargins - frameBorders;
+    const availableWidth = frame.clientWidth;
+    const scale = Math.max(0, Math.min(availableWidth / LOGICAL_WIDTH, availableHeight / LOGICAL_HEIGHT, 1));
     canvas.style.width = `${Math.floor(LOGICAL_WIDTH * scale)}px`;
     canvas.style.height = `${Math.floor(LOGICAL_HEIGHT * scale)}px`;
   }
@@ -84,8 +99,8 @@ export function initializeGame() {
     const deltaTime = previousFrameTime === 0 ? 0 : Math.min((timestamp - previousFrameTime) / 1000, 0.05);
     previousFrameTime = timestamp;
 
+    state.elapsedTime += deltaTime;
     if (state.mode === GAME_MODES.playing) {
-      state.elapsedTime += deltaTime;
       movePlayer(player, input, deltaTime);
       keepPlayerInBounds(player, level.bounds);
 
@@ -100,7 +115,7 @@ export function initializeGame() {
       }
     }
 
-    renderScene(context, level, player, state.elapsedTime);
+    renderScene(player, state.elapsedTime);
     window.requestAnimationFrame(frame);
   }
 

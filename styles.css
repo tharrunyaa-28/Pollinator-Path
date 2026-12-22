@@ -12,9 +12,10 @@
 }
 
 body {
-  min-width: 320px;
-  min-height: 100vh;
+  height: 100vh;
+  height: 100dvh;
   margin: 0;
+  overflow: hidden;
   background:
     radial-gradient(ellipse at 50% 0%, rgb(255 255 255 / 70%), transparent 58%),
     #f3f0e2;
@@ -27,7 +28,9 @@ button {
 .game-shell {
   display: flex;
   width: min(1120px, 100%);
-  min-height: 100vh;
+  height: 100vh;
+  height: 100dvh;
+  min-height: 0;
   margin: 0 auto;
   padding: 22px 32px 18px;
   flex-direction: column;
@@ -79,6 +82,7 @@ button {
   position: relative;
   display: flex;
   width: 100%;
+  min-height: 0;
   margin: auto 0;
   justify-content: center;
   overflow: hidden;
@@ -90,8 +94,7 @@ button {
 
 #game-canvas {
   display: block;
-  width: 100%;
-  height: auto;
+  flex: 0 0 auto;
   aspect-ratio: 16 / 9;
 }
 
@@ -296,6 +299,62 @@ h2 {
   .game-footer {
     margin-top: 8px;
     font-size: 11px;
+  }
+}
+
+@media (max-width: 420px) {
+  .header-note,
+  .hud-hint,
+  .game-footer,
+  .card-flower,
+  .control-hint {
+    display: none;
+  }
+
+  .game-shell {
+    padding: 8px;
+  }
+
+  .game-header {
+    min-height: 30px;
+    margin-bottom: 5px;
+  }
+
+  .wordmark {
+    font-size: 15px;
+  }
+
+  .game-frame {
+    border-width: 3px;
+    border-radius: 12px;
+  }
+
+  .screen-card {
+    width: calc(100% - 16px);
+    padding: 10px 12px;
+  }
+
+  .eyebrow {
+    margin-bottom: 4px;
+    font-size: 9px;
+  }
+
+  h1,
+  h2 {
+    font-size: 25px;
+    letter-spacing: -0.8px;
+  }
+
+  .screen-copy {
+    margin: 6px 0 10px;
+    font-size: 12px;
+    line-height: 1.35;
+  }
+
+  .primary-button {
+    min-height: 36px;
+    padding: 0 16px;
+    font-size: 12px;
   }
 }
 

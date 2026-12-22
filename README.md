@@ -30,7 +30,7 @@ src/
   level.js         # Level data and world bounds
   player.js        # Player movement and drawing
   collision.js     # World bounds and flower collision checks
-  renderer.js      # Canvas scene rendering
+  renderer.js      # Cached garden layers and ambient scene animation
   ui.js            # Loading, title, pause, and completion screens
 ```
 
