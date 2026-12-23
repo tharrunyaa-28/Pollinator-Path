@@ -1,5 +1,4 @@
 import { LOGICAL_HEIGHT, LOGICAL_WIDTH } from "./level.js";
-import { drawPlayer } from "./player.js";
 
 const GRASS_COLORS = ["#9bc879", "#a4ce80", "#94c071", "#add48a"];
 const LEAF_COLORS = ["#6e9c5d", "#8caf68", "#c5d68b"];
@@ -170,6 +169,51 @@ function drawPath(context) {
   context.restore();
 }
 
+function drawHive(context, hive) {
+  context.save();
+  context.translate(hive.x, hive.y + 21);
+
+  context.fillStyle = "rgb(63 83 48 / 17%)";
+  context.beginPath();
+  context.ellipse(0, 10, 31, 8, 0, 0, Math.PI * 2);
+  context.fill();
+
+  context.fillStyle = "#775d3c";
+  context.fillRect(-18, 3, 36, 5);
+  context.fillStyle = "#e3bf72";
+  context.fillRect(-14, -3, 28, 7);
+
+  context.fillStyle = "#dcae5d";
+  context.beginPath();
+  context.moveTo(-22, -9);
+  context.quadraticCurveTo(-23, -18, -16, -24);
+  context.quadraticCurveTo(0, -31, 16, -24);
+  context.quadraticCurveTo(23, -18, 22, -9);
+  context.quadraticCurveTo(19, 0, 13, 1);
+  context.lineTo(-13, 1);
+  context.quadraticCurveTo(-19, 0, -22, -9);
+  context.closePath();
+  context.fill();
+
+  context.strokeStyle = "#bd8f4e";
+  context.lineWidth = 2;
+  for (const y of [-20, -14, -8]) {
+    context.beginPath();
+    context.ellipse(0, y, 18 - Math.abs(y + 14) * 0.45, 4, 0, 0, Math.PI);
+    context.stroke();
+  }
+
+  context.fillStyle = "#493a2b";
+  context.beginPath();
+  context.ellipse(0, -5, 5, 4, 0, 0, Math.PI * 2);
+  context.fill();
+  context.fillStyle = "#f4d276";
+  context.beginPath();
+  context.arc(-1.5, -6.5, 1.2, 0, Math.PI * 2);
+  context.fill();
+  context.restore();
+}
+
 function drawSmallFlower(context, x, y, color, type = 0, scale = 1) {
   context.save();
   context.translate(x, y);
@@ -233,6 +277,7 @@ function drawStaticGarden(context, level) {
   for (const tree of level.scenery.trees) drawTree(context, tree);
   drawGroundCover(context);
   drawPath(context);
+  drawHive(context, level.hive);
   for (const bush of level.scenery.bushes) drawBush(context, bush);
   for (const stone of level.scenery.stones) drawStone(context, stone);
   for (const bed of level.scenery.flowerBeds) drawGardenBed(context, bed);
@@ -398,7 +443,7 @@ export function createSceneRenderer(context, level) {
     for (const flower of level.flowers) {
       drawFlower(context, flower, elapsedTime);
     }
-    drawPlayer(context, player, elapsedTime);
+    player.draw(context);
     for (const leaf of leaves) drawLeaf(context, leaf, elapsedTime);
     drawForeground(context);
   };

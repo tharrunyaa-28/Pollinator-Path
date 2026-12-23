@@ -9,6 +9,7 @@ export function createLevel() {
       width: LOGICAL_WIDTH - 76,
       height: LOGICAL_HEIGHT - 76,
     },
+    hive: { x: 480, y: 270, radius: 25 },
     flowers: [
       { x: 164, y: 145, radius: 15, color: "#f5d365", type: "daisy", collected: false },
       { x: 390, y: 106, radius: 15, color: "#e998b5", type: "tulip", collected: false },

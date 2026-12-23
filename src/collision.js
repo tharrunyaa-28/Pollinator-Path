@@ -18,3 +18,7 @@ export function collectTouchedFlowers(player, flowers) {
 
   return collected;
 }
+
+export function isPlayerAtHive(player, hive) {
+  return Math.hypot(player.x - hive.x, player.y - hive.y) <= player.radius + hive.radius;
+}

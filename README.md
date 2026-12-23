@@ -15,7 +15,7 @@ Then open [http://localhost:8000](http://localhost:8000).
 ## Controls
 
 - Move with **WASD** or the **arrow keys**.
-- Collect all five flowers to complete the meadow.
+- Collect all five flowers, then return to the hive to deliver their pollen.
 - Press **Escape** to pause or resume.
 
 ## Project structure
@@ -28,7 +28,7 @@ src/
   game.js          # Initialization, input, resize, and animation loop
   state.js         # Game state and transitions
   level.js         # Level data and world bounds
-  player.js        # Player movement and drawing
+  player.js        # Reusable bee player, movement, and animation states
   collision.js     # World bounds and flower collision checks
   renderer.js      # Cached garden layers and ambient scene animation
   ui.js            # Loading, title, pause, and completion screens

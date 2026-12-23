@@ -1,6 +1,6 @@
-import { collectTouchedFlowers, keepPlayerInBounds } from "./collision.js";
+import { collectTouchedFlowers, isPlayerAtHive, keepPlayerInBounds } from "./collision.js";
 import { createLevel, LOGICAL_HEIGHT, LOGICAL_WIDTH } from "./level.js";
-import { createPlayer, movePlayer } from "./player.js";
+import { createPlayer, PLAYER_ANIMATIONS } from "./player.js";
 import { createSceneRenderer } from "./renderer.js";
 import { createGameState, GAME_MODES, setGameMode } from "./state.js";
 import { createUI } from "./ui.js";
@@ -15,6 +15,7 @@ const KEY_BINDINGS = {
   ArrowRight: "right",
   KeyD: "right",
 };
+const NO_INPUT = { up: false, down: false, left: false, right: false };
 
 export function initializeGame() {
   const canvas = document.querySelector("#game-canvas");
@@ -100,18 +101,30 @@ export function initializeGame() {
     previousFrameTime = timestamp;
 
     state.elapsedTime += deltaTime;
-    if (state.mode === GAME_MODES.playing) {
-      movePlayer(player, input, deltaTime);
+    const isPlaying = state.mode === GAME_MODES.playing;
+    if (state.mode !== GAME_MODES.paused && state.mode !== GAME_MODES.complete) {
+      player.update(isPlaying ? input : NO_INPUT, deltaTime);
+    }
+
+    if (isPlaying) {
       keepPlayerInBounds(player, level.bounds);
 
       const collected = collectTouchedFlowers(player, level.flowers);
       if (collected.length > 0) {
+        player.collectPollen(collected.length);
         state.flowersCollected += collected.length;
         ui.updateFlowerCount(state.flowersCollected, level.flowers.length);
-        if (state.flowersCollected === level.flowers.length) {
-          setGameMode(state, GAME_MODES.complete);
-          ui.showMode(state.mode);
-        }
+      }
+
+      if (isPlayerAtHive(player, level.hive)) {
+        player.deliverPollen();
+      }
+
+      if (state.flowersCollected === level.flowers.length
+        && player.pollenCount === 0
+        && player.animationState !== PLAYER_ANIMATIONS.delivering) {
+        setGameMode(state, GAME_MODES.complete);
+        ui.showMode(state.mode);
       }
     }
 
