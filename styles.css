@@ -98,6 +98,11 @@ button {
   aspect-ratio: 16 / 9;
 }
 
+#game-canvas:focus-visible {
+  outline: 3px solid #fff3a8;
+  outline-offset: -5px;
+}
+
 .game-ui {
   position: absolute;
   inset: 0;

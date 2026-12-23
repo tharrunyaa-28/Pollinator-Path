@@ -45,22 +45,37 @@ export function initializeGame() {
     }
     ui.updateFlowerCount(state.flowersCollected, level.flowers.length);
     ui.showMode(state.mode);
+    if (state.mode === GAME_MODES.playing) {
+      canvas.focus();
+    }
+  }
+
+  function isInteractiveTarget(target) {
+    return target instanceof Element
+      && target.closest("button, a, input, textarea, select, [contenteditable='true']") !== null;
   }
 
   function onKeyDown(event) {
-    const action = KEY_BINDINGS[event.code];
-    if (action && state.mode === GAME_MODES.playing) {
-      event.preventDefault();
-      input[action] = true;
-    }
     if (event.code === "Escape") {
       if (state.mode === GAME_MODES.playing) {
         setGameMode(state, GAME_MODES.paused);
         Object.keys(input).forEach((key) => { input[key] = false; });
         ui.showMode(state.mode);
+        document.querySelector("#resume-button").focus();
+        event.preventDefault();
       } else if (state.mode === GAME_MODES.paused) {
         handleAction("resume");
+        event.preventDefault();
       }
+      return;
+    }
+
+    if (isInteractiveTarget(event.target)) return;
+
+    const action = KEY_BINDINGS[event.code];
+    if (action && state.mode === GAME_MODES.playing) {
+      event.preventDefault();
+      input[action] = true;
     }
   }
 

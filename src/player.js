@@ -9,6 +9,8 @@ const PLAYER_RADIUS = 13;
 const PLAYER_WIDTH = 42;
 const PLAYER_HEIGHT = 38;
 const PLAYER_SPEED = 190;
+const MOVEMENT_RESPONSE = 24;
+const MOVEMENT_THRESHOLD = 3;
 const DELIVERY_DURATION = 0.9;
 
 export class Player {
@@ -21,7 +23,7 @@ export class Player {
     this.speed = PLAYER_SPEED;
     this.velocityX = 0;
     this.velocityY = 0;
-    this.facingX = 1;
+    this.facingAngle = 0;
     this.isMoving = false;
     this.pollenCount = 0;
     this.animationState = PLAYER_ANIMATIONS.idle;
@@ -39,13 +41,16 @@ export class Player {
       vertical /= magnitude;
     }
 
-    this.velocityX = horizontal * this.speed;
-    this.velocityY = vertical * this.speed;
-    this.isMoving = magnitude > 0;
+    const targetVelocityX = horizontal * this.speed;
+    const targetVelocityY = vertical * this.speed;
+    const smoothing = 1 - Math.exp(-MOVEMENT_RESPONSE * deltaTime);
+    this.velocityX += (targetVelocityX - this.velocityX) * smoothing;
+    this.velocityY += (targetVelocityY - this.velocityY) * smoothing;
+    this.isMoving = Math.hypot(this.velocityX, this.velocityY) > MOVEMENT_THRESHOLD;
     this.x += this.velocityX * deltaTime;
     this.y += this.velocityY * deltaTime;
 
-    if (horizontal !== 0) this.facingX = Math.sign(horizontal);
+    if (magnitude > 0) this.facingAngle = Math.atan2(vertical, horizontal);
     this.animationTime += deltaTime;
 
     if (this.animationState === PLAYER_ANIMATIONS.delivering) {
@@ -89,8 +94,7 @@ export class Player {
 
     context.save();
     context.translate(this.x, this.y + bob + (this.animationState === PLAYER_ANIMATIONS.delivering ? Math.sin(deliveryProgress * Math.PI) * 3 : 0));
-    context.scale(this.facingX, 1);
-    context.rotate(tilt);
+    context.rotate(this.facingAngle + tilt);
 
     context.fillStyle = "rgb(43 67 43 / 20%)";
     context.beginPath();
