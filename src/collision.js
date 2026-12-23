@@ -22,23 +22,3 @@ export function keepPlayerInBounds(player, bounds) {
     if (player.velocityY > 0) player.velocityY = 0;
   }
 }
-
-export function collectTouchedFlowers(player, flowers) {
-  const collected = [];
-
-  for (const flower of flowers) {
-    if (flower.collected) continue;
-
-    const distance = Math.hypot(player.x - flower.x, player.y - flower.y);
-    if (distance <= player.radius + flower.radius) {
-      flower.collected = true;
-      collected.push(flower);
-    }
-  }
-
-  return collected;
-}
-
-export function isPlayerAtHive(player, hive) {
-  return Math.hypot(player.x - hive.x, player.y - hive.y) <= player.radius + hive.radius;
-}

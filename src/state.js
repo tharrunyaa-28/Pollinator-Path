@@ -10,7 +10,7 @@ export function createGameState() {
   return {
     mode: GAME_MODES.loading,
     elapsedTime: 0,
-    flowersCollected: 0,
+    flowerProgress: 0,
   };
 }
 

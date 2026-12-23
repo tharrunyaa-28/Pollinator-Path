@@ -15,7 +15,7 @@ Then open [http://localhost:8000](http://localhost:8000).
 ## Controls
 
 - Move with **WASD** or the **arrow keys**.
-- Collect all five flowers, then return to the hive to deliver their pollen.
+- Visit active source flowers to collect pollen, then deliver it to glowing destination flowers.
 - Press **Escape** to pause or resume.
 
 ## Project structure
@@ -29,7 +29,8 @@ src/
   state.js         # Game state and transitions
   level.js         # Level data and world bounds
   player.js        # Reusable bee player, movement, and animation states
-  collision.js     # World bounds and flower collision checks
+  flowers.js       # Reusable source/destination flower zones and pollination states
+  collision.js     # World-boundary collision checks
   renderer.js      # Cached garden layers and ambient scene animation
   ui.js            # Loading, title, pause, and completion screens
 ```

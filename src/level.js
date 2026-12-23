@@ -1,3 +1,5 @@
+import { createFlowerZone } from "./flowers.js";
+
 export const LOGICAL_WIDTH = 960;
 export const LOGICAL_HEIGHT = 540;
 
@@ -10,13 +12,14 @@ export function createLevel() {
       height: LOGICAL_HEIGHT - 76,
     },
     hive: { x: 480, y: 270, radius: 25 },
-    flowers: [
-      { x: 164, y: 145, radius: 15, color: "#f5d365", type: "daisy", collected: false },
-      { x: 390, y: 106, radius: 15, color: "#e998b5", type: "tulip", collected: false },
-      { x: 753, y: 161, radius: 15, color: "#f4d36a", type: "coneflower", collected: false },
-      { x: 286, y: 390, radius: 15, color: "#f5a46f", type: "daisy", collected: false },
-      { x: 684, y: 371, radius: 15, color: "#e998b5", type: "tulip", collected: false },
-    ],
+    flowerZone: createFlowerZone([
+      { id: "pollen-meadow", x: 164, y: 145, type: "daisy", role: "source", color: "#f5d365", interactionRadius: 28 },
+      { id: "rose-tulip", x: 390, y: 106, type: "tulip", role: "source", color: "#e998b5", interactionRadius: 28 },
+      { id: "sun-coneflower", x: 753, y: 161, type: "coneflower", role: "source", color: "#f4d36a", interactionRadius: 28 },
+      { id: "coral-daisy", x: 286, y: 390, type: "daisy", role: "destination", color: "#f5a46f", interactionRadius: 28 },
+      { id: "pink-tulip", x: 684, y: 371, type: "tulip", role: "destination", color: "#e998b5", interactionRadius: 28 },
+      { id: "meadow-coneflower", x: 566, y: 412, type: "coneflower", role: "destination", color: "#b495d5", interactionRadius: 28 },
+    ]),
     scenery: {
       trees: [
         { x: 85, y: 113, scale: 0.76 },

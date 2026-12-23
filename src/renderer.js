@@ -283,78 +283,6 @@ function drawStaticGarden(context, level) {
   for (const bed of level.scenery.flowerBeds) drawGardenBed(context, bed);
 }
 
-function drawFlower(context, flower, elapsedTime) {
-  const sway = Math.sin(elapsedTime * 1.8 + flower.x * 0.03) * 0.08;
-  const radius = flower.radius || 15;
-
-  context.save();
-  context.translate(flower.x, flower.y);
-  context.strokeStyle = "#54874d";
-  context.lineWidth = 3;
-  context.beginPath();
-  context.moveTo(0, 6);
-  context.quadraticCurveTo(-2, 15, 2, 24);
-  context.stroke();
-
-  context.fillStyle = "#77a65d";
-  context.beginPath();
-  context.ellipse(-5, 15, 7, 3, -0.5, 0, Math.PI * 2);
-  context.ellipse(5, 19, 6, 2.5, 0.45, 0, Math.PI * 2);
-  context.fill();
-  context.translate(0, -2);
-  context.rotate(sway);
-
-  if (!flower.collected) {
-    context.globalAlpha = 0.13 + (Math.sin(elapsedTime * 2.4 + flower.y) + 1) * 0.035;
-    context.fillStyle = flower.color;
-    context.beginPath();
-    context.arc(0, 0, radius + 8, 0, Math.PI * 2);
-    context.fill();
-    context.globalAlpha = 1;
-
-    if (flower.type === "tulip") {
-      context.fillStyle = flower.color;
-      context.beginPath();
-      context.moveTo(-10, 1);
-      context.quadraticCurveTo(-15, -13, -6, -12);
-      context.quadraticCurveTo(-2, -10, 0, -6);
-      context.quadraticCurveTo(4, -16, 9, -11);
-      context.quadraticCurveTo(15, -5, 9, 2);
-      context.quadraticCurveTo(1, 8, -10, 1);
-      context.fill();
-      context.fillStyle = "rgb(255 246 216 / 45%)";
-      context.beginPath();
-      context.ellipse(-5, -6, 2, 4, -0.35, 0, Math.PI * 2);
-      context.fill();
-    } else {
-      const petals = flower.type === "coneflower" ? 9 : 7;
-      for (let petal = 0; petal < petals; petal += 1) {
-        const angle = (petal / petals) * Math.PI * 2;
-        context.fillStyle = flower.color;
-        context.beginPath();
-        context.ellipse(Math.cos(angle) * 8, Math.sin(angle) * 8, 6, flower.type === "coneflower" ? 3.7 : 5, angle, 0, Math.PI * 2);
-        context.fill();
-      }
-      context.fillStyle = flower.type === "coneflower" ? "#a96e43" : "#f4c94f";
-      context.beginPath();
-      context.arc(0, 0, flower.type === "coneflower" ? 5 : 4.5, 0, Math.PI * 2);
-      context.fill();
-      if (flower.type === "coneflower") {
-        context.fillStyle = "rgb(255 239 187 / 55%)";
-        context.beginPath();
-        context.arc(-1.5, -1.5, 1.5, 0, Math.PI * 2);
-        context.fill();
-      }
-    }
-  } else {
-    context.fillStyle = "#72965a";
-    context.beginPath();
-    context.arc(0, 0, 4, 0, Math.PI * 2);
-    context.fill();
-  }
-  context.restore();
-}
-
 function drawLeaf(context, leaf, time) {
   const x = (leaf.x + time * leaf.speed) % (LOGICAL_WIDTH + 50) - 25;
   const y = leaf.y + Math.sin(time * 1.2 + leaf.phase) * 13;
@@ -440,9 +368,7 @@ export function createSceneRenderer(context, level) {
     context.drawImage(background, 0, 0);
     drawParticles(context, particles, elapsedTime);
 
-    for (const flower of level.flowers) {
-      drawFlower(context, flower, elapsedTime);
-    }
+    level.flowerZone.draw(context);
     player.draw(context);
     for (const leaf of leaves) drawLeaf(context, leaf, elapsedTime);
     drawForeground(context);

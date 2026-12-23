@@ -1,6 +1,6 @@
-import { collectTouchedFlowers, isPlayerAtHive, keepPlayerInBounds } from "./collision.js";
+import { keepPlayerInBounds } from "./collision.js";
 import { createLevel, LOGICAL_HEIGHT, LOGICAL_WIDTH } from "./level.js";
-import { createPlayer, PLAYER_ANIMATIONS } from "./player.js";
+import { createPlayer } from "./player.js";
 import { createSceneRenderer } from "./renderer.js";
 import { createGameState, GAME_MODES, setGameMode } from "./state.js";
 import { createUI } from "./ui.js";
@@ -39,11 +39,11 @@ export function initializeGame() {
       level = createLevel();
       player = createPlayer(level.playerStart);
       renderScene = createSceneRenderer(context, level);
-      state.flowersCollected = 0;
+      state.flowerProgress = 0;
       state.elapsedTime = 0;
       setGameMode(state, GAME_MODES.playing);
     }
-    ui.updateFlowerCount(state.flowersCollected, level.flowers.length);
+    ui.updateFlowerCount(state.flowerProgress, level.flowerZone.totalCount);
     ui.showMode(state.mode);
     if (state.mode === GAME_MODES.playing) {
       canvas.focus();
@@ -116,6 +116,7 @@ export function initializeGame() {
     previousFrameTime = timestamp;
 
     state.elapsedTime += deltaTime;
+    level.flowerZone.update(deltaTime, player.pollenCount);
     const isPlaying = state.mode === GAME_MODES.playing;
     if (state.mode !== GAME_MODES.paused && state.mode !== GAME_MODES.complete) {
       player.update(isPlaying ? input : NO_INPUT, deltaTime);
@@ -123,21 +124,13 @@ export function initializeGame() {
 
     if (isPlaying) {
       keepPlayerInBounds(player, level.bounds);
-
-      const collected = collectTouchedFlowers(player, level.flowers);
-      if (collected.length > 0) {
-        player.collectPollen(collected.length);
-        state.flowersCollected += collected.length;
-        ui.updateFlowerCount(state.flowersCollected, level.flowers.length);
+      const interaction = level.flowerZone.interact(player);
+      if (interaction) {
+        state.flowerProgress = level.flowerZone.progressCount;
+        ui.updateFlowerCount(state.flowerProgress, level.flowerZone.totalCount);
       }
 
-      if (isPlayerAtHive(player, level.hive)) {
-        player.deliverPollen();
-      }
-
-      if (state.flowersCollected === level.flowers.length
-        && player.pollenCount === 0
-        && player.animationState !== PLAYER_ANIMATIONS.delivering) {
+      if (level.flowerZone.isComplete(player)) {
         setGameMode(state, GAME_MODES.complete);
         ui.showMode(state.mode);
       }
@@ -152,7 +145,7 @@ export function initializeGame() {
   window.addEventListener("blur", onWindowBlur);
   window.addEventListener("resize", resizeCanvas);
   resizeCanvas();
-  ui.updateFlowerCount(0, level.flowers.length);
+  ui.updateFlowerCount(state.flowerProgress, level.flowerZone.totalCount);
 
   window.requestAnimationFrame(() => {
     setGameMode(state, GAME_MODES.title);

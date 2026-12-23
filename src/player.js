@@ -29,6 +29,7 @@ export class Player {
     this.animationState = PLAYER_ANIMATIONS.idle;
     this.animationTime = 0;
     this.stateTime = 0;
+    this.deliveryAmount = 0;
   }
 
   update(input, deltaTime) {
@@ -56,7 +57,8 @@ export class Player {
     if (this.animationState === PLAYER_ANIMATIONS.delivering) {
       this.stateTime = Math.max(0, this.stateTime - deltaTime);
       if (this.stateTime === 0) {
-        this.pollenCount = 0;
+        this.pollenCount = Math.max(0, this.pollenCount - this.deliveryAmount);
+        this.deliveryAmount = 0;
         this.updateMovementAnimation();
       }
     } else {
@@ -69,10 +71,12 @@ export class Player {
     this.updateMovementAnimation();
   }
 
-  deliverPollen() {
-    if (this.pollenCount === 0 || this.animationState === PLAYER_ANIMATIONS.delivering) return;
+  deliverPollen(amount = this.pollenCount) {
+    if (this.pollenCount === 0 || this.animationState === PLAYER_ANIMATIONS.delivering) return false;
+    this.deliveryAmount = Math.min(Math.max(1, amount), this.pollenCount);
     this.animationState = PLAYER_ANIMATIONS.delivering;
     this.stateTime = DELIVERY_DURATION;
+    return true;
   }
 
   updateMovementAnimation() {
